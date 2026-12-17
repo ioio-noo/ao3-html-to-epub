@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AO3 → EPUB</title>
+<title>Ao3 HTML → EPUB</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AO3 EPUB">
 <meta name="theme-color" content="#8a2b2b">
-<meta name="claude:search" content="A converter that turns Archive of Our Own (AO3) downloaded HTML files into clean EPUB books, right in the browser. Pick one or more .html files, check the options, and save the EPUB. Output uses tight side margins with no doubled padding. Simple single-column phone layout; also known as fanfic html to epub tool.">
+
 <style>
 :root{color-scheme:light dark;--bg:#fafaf8;--card:#fff;--ink:#1c1c1a;--mute:#6d6d68;--line:#e3e2dc;--acc:#8a2b2b;--accink:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#161615;--card:#222221;--ink:#ecebe6;--mute:#9a9992;--line:#37362f;--acc:#d46a6a;--accink:#161615}}
@@ -281,26 +281,26 @@ function addCard(file,html){
   const card=document.createElement('div');card.className='card';
   const b=document.createElement('b');b.textContent=info?info.title:file.name;
   const meta=document.createElement('div');meta.className='meta';
-  meta.textContent=info?`${info.author} · 챕터 ${info.chapters.length}개 · ${Math.round(file.size/1024)} KB`:'읽기 실패';
+  meta.textContent=info?`${info.author} · ${info.chapters.length} Chapters · ${Math.round(file.size/1024)} KB`:'Failed to load';
   card.append(b,meta);
   if(info&&!info.hasDoc){
     const w=document.createElement('div');w.className='warn';
-    w.textContent='Could not find AO3 structure: Text been merged into a single chapter.';card.append(w);
+    w.textContent='Could not find Ao3 structure: Text been merged into a single chapter.';card.append(w);
   }
   if(info&&!info.chapters.length){
     const w=document.createElement('div');w.className='warn';w.textContent='No chapters found';card.append(w);
   }
-  const btn=document.createElement('button');btn.textContent='EPUB 저장';
+  const btn=document.createElement('button');btn.textContent='Save EPUB';
   const msg=document.createElement('div');msg.className='msg';
   btn.disabled=!info||!info.chapters.length;
   btn.addEventListener('click',async()=>{
-    btn.disabled=true;msg.textContent='변환 중…';
+    btn.disabled=true;msg.textContent='Converting…';
     try{
       const r=await build(html,getOpts());
       await saveBlob(r.blob,r.name);
-      msg.textContent='완료: '+r.name;
+      msg.textContent='Finished: '+r.name;
     }catch(e){
-      msg.textContent=(e&&e.name==='AbortError')?'취소됨':'실패: '+((e&&(e.message||e.code))||e);
+      msg.textContent=(e&&e.name==='AbortError')?'Canceled':'Failed: '+((e&&(e.message||e.code))||e);
     }finally{btn.disabled=false;}
   });
   card.append(btn,msg);
@@ -312,7 +312,7 @@ $('file').addEventListener('change',async e=>{
   for(const f of fs){
     try{addCard(f,await f.text());}
     catch(err){
-      const c=document.createElement('div');c.className='card';c.textContent=f.name+' 읽기 실패';$('list').prepend(c);
+      const c=document.createElement('div');c.className='card';c.textContent=f.name+' Could not load the file';$('list').prepend(c);
     }
   }
   e.target.value='';
