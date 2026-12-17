@@ -272,7 +272,14 @@ async function saveBlob(blob,name){
   a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),60000);
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function stash(blob,name){
+  if(!(navigator.serviceWorker&&navigator.serviceWorker.controller))return null;
+  const c=await caches.open('epub-out');
+  const url=new URL('epub/'+encodeURIComponent(name),location.href).href;
+  await c.put(url,new Response(blob,{headers:{'Content-Type':'application/epub+zip'}}));
+  return url;
+}
+if('serviceWorker' in navigator){caches.delete('epub-out');navigator.serviceWorker.register('sw.js').catch(()=>{});}
 
 function addCard(file,html){
   const o=getOpts();
@@ -297,9 +304,16 @@ function addCard(file,html){
     btn.disabled=true;msg.textContent='Converting…';
     try{
       const r=await build(html,getOpts());
-      await saveBlob(r.blob,r.name);
-      msg.textContent='Finished: '+r.name;
-    }catch(e){
+      const u=await stash(r.blob,r.name);
+      if(u){
+        const a=document.createElement('a');
+        a.href=u;a.target='_blank';a.textContent='Open on Books ▸ '+r.name;
+        a.style.cssText='display:block;margin-top:10px;padding:12px;text-align:center;border:1px solid var(--acc);border-radius:10px;color:var(--acc);font-weight:600;text-decoration:none;overflow-wrap:anywhere';
+        msg.textContent='';msg.append(a);
+      }else{
+        await saveBlob(r.blob,r.name);
+        msg.textContent='Finished: '+r.name;
+      }    }catch(e){
       msg.textContent=(e&&e.name==='AbortError')?'Canceled':'Failed: '+((e&&(e.message||e.code))||e);
     }finally{btn.disabled=false;}
   });
