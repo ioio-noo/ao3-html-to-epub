@@ -8,32 +8,34 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AO3 EPUB">
-<meta name="theme-color" content="#8a2b2b">
+<meta name="theme-color" content="#990000">
 
 <style>
-:root{color-scheme:light dark;--bg:#fafaf8;--card:#fff;--ink:#1c1c1a;--mute:#6d6d68;--line:#e3e2dc;--acc:#8a2b2b;--accink:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#161615;--card:#222221;--ink:#ecebe6;--mute:#9a9992;--line:#37362f;--acc:#d46a6a;--accink:#161615}}
+:root{color-scheme:light dark;--bg:#fff;--card:#fff;--ink:#2a2a2a;--mute:#666;--line:#ddd;--acc:#990000;--accink:#fff;--note:#f5d060;--noteline:#dcb83e}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1514;--card:#251c1b;--ink:#ece6e4;--mute:#a89b98;--line:#463330;--acc:#e0665a;--accink:#1b1514}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Apple SD Gothic Neo",sans-serif;padding:20px 16px 48px}
-main{max-width:560px;margin:0 auto}
-h1{font-size:22px;margin:4px 0 2px}
-.sub{color:var(--mute);font-size:14px;margin:0 0 20px}
-.pick{display:block;width:100%;padding:28px 16px;border:2px dashed var(--line);border-radius:14px;background:var(--card);text-align:center;cursor:pointer;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Lucida Grande","Lucida Sans Unicode",Verdana,"Apple SD Gothic Neo",sans-serif;padding:0}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.bar{background:linear-gradient(#8e1a12,#640c07);box-shadow:0 2px 3px rgba(0,0,0,.35);padding:14px 16px}
+.bar div{max-width:560px;margin:0 auto}
+.bar h1{margin:0;color:#fff;font:normal 24px Georgia,"Times New Roman",serif}
+.sub{color:var(--mute);font-size:14px;margin:0 0 20px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.pick{display:block;width:100%;padding:28px 16px;border:2px dashed var(--line);border-radius:6px;background:var(--card);text-align:center;cursor:pointer;font-weight:600}
 .pick span{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:4px}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
 .pick:focus-within{outline:2px solid var(--acc)}
-fieldset{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:16px 0;padding:6px 14px}
-legend{font-size:13px;color:var(--mute);padding:0 6px}
+fieldset{border:1px solid var(--line);border-radius:6px;background:var(--card);margin:16px 0;padding:6px 14px}
+legend{font:normal 16px Georgia,"Times New Roman",serif;color:var(--acc);padding:0 6px}
 label.row{display:flex;gap:12px;align-items:center;padding:10px 0;min-height:44px;border-bottom:1px solid var(--line)}
 label.row:last-child{border-bottom:0}
 label.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);flex:none}
 label.row small{display:block;color:var(--mute);font-size:12px}
 label.row input[type=number]{width:70px;font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-left:auto}
-.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;margin:12px 0}
+.card{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:14px;margin:12px 0}
 .card b{display:block;overflow-wrap:anywhere}
 .card .meta{color:var(--mute);font-size:13px;margin:2px 0 10px}
-.card .warn{color:var(--acc);font-size:13px;margin:0 0 10px}
-button{font:inherit;font-weight:600;min-height:46px;width:100%;border:0;border-radius:10px;background:var(--acc);color:var(--accink);cursor:pointer}
+.card .warn{background:var(--note);color:#2a2a2a;border:1px solid var(--noteline);border-radius:4px;padding:8px 10px;font-size:13px;margin:0 0 10px}
+button{font:inherit;font-weight:600;min-height:46px;width:100%;border:0;border-radius:4px;background:var(--acc);color:var(--accink);cursor:pointer}
 button:disabled{opacity:.55}
 .msg{font-size:13px;color:var(--mute);margin-top:8px;min-height:1em}
 #nodl{display:none;background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;font-size:13px;margin:12px 0}
@@ -41,8 +43,8 @@ button:disabled{opacity:.55}
 </style>
 </head>
 <body>
+<header class="bar"><div><h1>Ao3 HTML → EPUB</h1></div></header>
 <main>
-<h1>Ao3 HTML → EPUB</h1>
 <p class="sub">Because some of us still need EPUBs.</p>
 
 <label class="pick">
@@ -76,8 +78,6 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const XS=new XMLSerializer();
 const ALLOWED=new Set('p br em strong b i u s strike del ins sub sup blockquote div span hr h1 h2 h3 h4 h5 h6 ul ol li dl dt dd a pre code table thead tbody tr td th small big cite abbr'.split(' '));
-const START='h2.heading:not(.landmark)';
-
 const START='h2.heading:not(.landmark)';
 
 /* ---------- options ---------- */
@@ -330,7 +330,7 @@ function addCard(file,html){
       if(u){
         const a=document.createElement('a');
         a.href=u;a.target='_blank';a.textContent='Open on Books ▸ '+r.name;
-        a.style.cssText='display:block;margin-top:10px;padding:12px;text-align:center;border:1px solid var(--acc);border-radius:10px;color:var(--acc);font-weight:600;text-decoration:none;overflow-wrap:anywhere';
+        a.style.cssText='display:block;margin-top:10px;padding:12px;text-align:center;border:1px solid var(--acc);border-radius:4px;color:var(--acc);font-weight:600;text-decoration:none;overflow-wrap:anywhere';
         msg.textContent='';msg.append(a);
       }else{
         await saveBlob(r.blob,r.name);
