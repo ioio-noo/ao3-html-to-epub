@@ -52,12 +52,18 @@ button:disabled{opacity:.55}
 </label>
 
 <fieldset>
-  <legend>옵션</legend>
+  <legend>Options</legend>
   <label class="row"><input id="o-info" type="checkbox" checked><div>Info Pages<small>Title, author, tags, summary</small></div></label>
   <label class="row"><input id="o-tags" type="checkbox" checked><div>Tags</div></label>
   <label class="row"><input id="o-notes" type="checkbox" checked><div>Notes</div></label>
   <label class="row"><input id="o-links" type="checkbox" checked><div>External Hyperlinks<small>Plain text when off</small></div></label>
   <label class="row"><div>Side Margin (pt)<small>Set to 5 (Ao3 Default)</small></div><input id="o-side" type="number" min="0" max="40" step="1" value="5" inputmode="numeric"></label>
+</fieldset>
+
+<fieldset>
+  <legend>Y/N Replacement: Leave empty to skip</legend>
+  <label class="row"><div style="flex:none;width:58px">Y/N</div><input id="o-yn" type="text" placeholder="Y/N" autocomplete="off" autocapitalize="words"></label>
+  <label class="row"><div style="flex:none;width:58px">Y/L/N</div><input id="o-yln" type="text" placeholder="Y/L/M" autocomplete="off" autocapitalize="words"></label>
 </fieldset>
 
 <div id="list" aria-live="polite"></div>
@@ -72,11 +78,13 @@ const XS=new XMLSerializer();
 const ALLOWED=new Set('p br em strong b i u s strike del ins sub sup blockquote div span hr h1 h2 h3 h4 h5 h6 ul ol li dl dt dd a pre code table thead tbody tr td th small big cite abbr'.split(' '));
 const START='h2.heading:not(.landmark)';
 
+const START='h2.heading:not(.landmark)';
+
 /* ---------- options ---------- */
-const OPT_IDS=['o-info','o-tags','o-notes','o-links','o-side'];
+const OPT_IDS=['o-info','o-tags','o-notes','o-links','o-side','o-yn','o-yln'];
 function getOpts(){
   const s=parseInt($('o-side').value,10);
-  return {info:$('o-info').checked,tags:$('o-tags').checked,notes:$('o-notes').checked,links:$('o-links').checked,side:isFinite(s)?Math.max(0,Math.min(40,s)):5};
+  return {info:$('o-info').checked,tags:$('o-tags').checked,notes:$('o-notes').checked,links:$('o-links').checked,side:isFinite(s)?Math.max(0,Math.min(40,s)):5,yn:$('o-yn').value.trim(),yln:$('o-yln').value.trim()};
 }
 try{
   const saved=JSON.parse(localStorage.getItem('ao3epub')||'null');
@@ -87,6 +95,19 @@ OPT_IDS.forEach(id=>$(id).addEventListener('change',()=>{
 }));
 
 /* ---------- parsing ---------- */
+const RE_YLN=/[\[\(]?Y\/L\/N(?!\/n)[\]\)]?/gi;
+const RE_YN=/[\[\(]?Y\/N(?!\/n)[\]\)]?/gi;
+function replaceNames(d,o){
+  if(!o.yn&&!o.yln)return;
+  const w=d.createTreeWalker(d.documentElement,NodeFilter.SHOW_TEXT);
+  const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  for(const n of ns){
+    let v=n.nodeValue;
+    if(o.yln)v=v.replace(RE_YLN,()=>o.yln);
+    if(o.yn)v=v.replace(RE_YN,()=>o.yn);
+    if(v!==n.nodeValue)n.nodeValue=v;
+  }
+}
 const isHead=el=>el.matches(START)?el:el.querySelector(START);
 
 function unwrap(el){el.replaceWith(...el.childNodes);}
@@ -129,6 +150,7 @@ function inner(nodes,o){
 function parseDoc(html,o){
   const d=new DOMParser().parseFromString(html,'text/html');
   const docTitle=d.title||'';
+  replaceNames(d,o);
   const lang=((d.documentElement.getAttribute('lang')||'en').split('-')[0]||'en').toLowerCase();
   d.body.querySelectorAll('script,style,iframe,object,embed,img,svg,link,meta,noscript,form,input,button').forEach(n=>n.remove());
   const pre=d.getElementById('preface');
